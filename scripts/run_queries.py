@@ -94,38 +94,41 @@ def main() -> None:
         print("playwright not installed; skip UI screenshots")
         return
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page(viewport={"width": 1440, "height": 900})
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            page = browser.new_page(viewport={"width": 1440, "height": 900})
 
-        page.goto(BASE, wait_until="domcontentloaded")
-        page.screenshot(path=str(SHOTS / "01_login_page.png"))
-
-        # TuGraph Browser 使用中文标签：账号 / 密码 / 登录
-        page.get_by_placeholder("账号").fill(USER)
-        page.get_by_placeholder("密码").fill(PASSWORD)
-        page.get_by_role("button", name="登录").click()
-        page.wait_for_load_state("networkidle", timeout=60000)
-        page.wait_for_timeout(3000)
-        page.screenshot(path=str(SHOTS / "02_login_success.png"))
-
-        # 建模页面展示 User / Rated 两个标签，作为导入成功的证据
-        try:
-            page.get_by_text("建模", exact=True).first.click()
+            page.goto(BASE, wait_until="domcontentloaded", timeout=30000)
             page.wait_for_timeout(2000)
-            page.screenshot(path=str(SHOTS / "03_import_schema.png"))
-        except Exception as exc:  # pragma: no cover - 仅用于 CI 截图容错
-            print(f"schema screenshot skipped: {exc}")
+            page.screenshot(path=str(SHOTS / "01_login_page.png"))
 
-        # 查询页面截图
-        try:
-            page.get_by_text("查询", exact=True).first.click()
-            page.wait_for_timeout(1500)
-            page.screenshot(path=str(SHOTS / "04_query_workbench.png"))
-        except Exception as exc:  # pragma: no cover
-            print(f"query screenshot skipped: {exc}")
+            # TuGraph Browser 使用中文标签：账号 / 密码 / 登录
+            page.get_by_placeholder("账号").fill(USER, timeout=10000)
+            page.get_by_placeholder("密码").fill(PASSWORD, timeout=10000)
+            page.get_by_role("button", name="登录").click(timeout=10000)
+            page.wait_for_timeout(5000)
+            page.screenshot(path=str(SHOTS / "02_login_success.png"))
 
-        browser.close()
+            # 建模页面展示 User / Rated 两个标签，作为导入成功的证据
+            try:
+                page.get_by_text("建模", exact=True).first.click(timeout=5000)
+                page.wait_for_timeout(2000)
+                page.screenshot(path=str(SHOTS / "03_import_schema.png"))
+            except Exception as exc:  # pragma: no cover - 仅用于 CI 截图容错
+                print(f"schema screenshot skipped: {exc}")
+
+            # 查询页面截图
+            try:
+                page.get_by_text("查询", exact=True).first.click(timeout=5000)
+                page.wait_for_timeout(1500)
+                page.screenshot(path=str(SHOTS / "04_query_workbench.png"))
+            except Exception as exc:  # pragma: no cover
+                print(f"query screenshot skipped: {exc}")
+
+            browser.close()
+    except Exception as exc:
+        print(f"UI screenshots skipped (non-fatal): {exc}")
 
 
 if __name__ == "__main__":
