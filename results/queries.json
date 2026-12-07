@@ -1,0 +1,291 @@
+{
+  "user_count": {
+    "query": "MATCH (n:User) RETURN count(n) AS user_count",
+    "response": {
+      "elapsed": 0.032552242279052734,
+      "header": [
+        {
+          "name": "user_count",
+          "type": 0
+        }
+      ],
+      "result": [
+        [
+          5881
+        ]
+      ],
+      "size": 1
+    }
+  },
+  "edge_count": {
+    "query": "MATCH ()-[r:Rated]->() RETURN count(r) AS edge_count",
+    "response": {
+      "elapsed": 0.025370121002197266,
+      "header": [
+        {
+          "name": "edge_count",
+          "type": 0
+        }
+      ],
+      "result": [
+        [
+          35592
+        ]
+      ],
+      "size": 1
+    }
+  },
+  "labels": {
+    "query": "CALL db.vertexLabels() YIELD label RETURN label UNION ALL CALL db.edgeLabels() YIELD label RETURN label",
+    "response": {
+      "elapsed": 0.00023651123046875,
+      "header": [
+        {
+          "name": "label",
+          "type": 0
+        }
+      ],
+      "result": [
+        [
+          "User"
+        ],
+        [
+          "Rated"
+        ]
+      ],
+      "size": 2
+    }
+  },
+  "basic_user": {
+    "query": "MATCH (u:User {uid: 6}) RETURN u",
+    "response": {
+      "elapsed": 0.0003216266632080078,
+      "header": [
+        {
+          "name": "u",
+          "type": 1
+        }
+      ],
+      "result": [
+        [
+          "{\"identity\":5,\"label\":\"User\",\"properties\":{\"uid\":6}}"
+        ]
+      ],
+      "size": 1
+    }
+  },
+  "basic_edges": {
+    "query": "MATCH (a:User)-[r:Rated]->(b:User) WHERE r.rating > 0 AND a.uid = 6 RETURN a.uid AS src, b.uid AS dst, r.rating AS rating, r.datetime AS datetime ORDER BY r.rating DESC LIMIT 10",
+    "response": {
+      "elapsed": 0.0006654262542724609,
+      "header": [
+        {
+          "name": "src",
+          "type": 0
+        },
+        {
+          "name": "dst",
+          "type": 0
+        },
+        {
+          "name": "rating",
+          "type": 0
+        },
+        {
+          "name": "datetime",
+          "type": 0
+        }
+      ],
+      "result": [
+        [
+          6,
+          2188,
+          9,
+          "2013-03-21 03:35:46"
+        ],
+        [
+          6,
+          856,
+          8,
+          "2013-03-21 03:35:06"
+        ],
+        [
+          6,
+          1363,
+          8,
+          "2012-11-28 02:08:51"
+        ],
+        [
+          6,
+          1,
+          8,
+          "2012-11-28 02:09:11"
+        ],
+        [
+          6,
+          384,
+          6,
+          "2011-07-29 04:57:39"
+        ],
+        [
+          6,
+          7,
+          5,
+          "2010-11-27 02:52:47"
+        ],
+        [
+          6,
+          1752,
+          5,
+          "2013-03-21 03:36:05"
+        ],
+        [
+          6,
+          537,
+          5,
+          "2011-12-15 03:33:26"
+        ],
+        [
+          6,
+          2187,
+          5,
+          "2013-03-21 03:35:56"
+        ],
+        [
+          6,
+          219,
+          4,
+          "2011-04-30 20:12:01"
+        ]
+      ],
+      "size": 10
+    }
+  },
+  "rating_dist": {
+    "query": "MATCH ()-[r:Rated]->() RETURN r.rating AS rating, count(r) AS cnt ORDER BY rating",
+    "response": {
+      "elapsed": 0.04255342483520508,
+      "header": [
+        {
+          "name": "rating",
+          "type": 0
+        },
+        {
+          "name": "cnt",
+          "type": 0
+        }
+      ],
+      "result": [
+        [
+          -10,
+          2413
+        ],
+        [
+          -9,
+          20
+        ],
+        [
+          -8,
+          31
+        ],
+        [
+          -7,
+          14
+        ],
+        [
+          -6,
+          5
+        ],
+        [
+          -5,
+          179
+        ],
+        [
+          -4,
+          27
+        ],
+        [
+          -3,
+          91
+        ],
+        [
+          -2,
+          182
+        ],
+        [
+          -1,
+          601
+        ],
+        [
+          1,
+          20048
+        ],
+        [
+          2,
+          5562
+        ],
+        [
+          3,
+          2561
+        ],
+        [
+          4,
+          967
+        ],
+        [
+          5,
+          1268
+        ],
+        [
+          6,
+          265
+        ],
+        [
+          7,
+          208
+        ],
+        [
+          8,
+          277
+        ],
+        [
+          9,
+          108
+        ],
+        [
+          10,
+          765
+        ]
+      ],
+      "size": 20
+    }
+  },
+  "complex_trust": {
+    "query": "MATCH (a:User)-[r:Rated]->(b:User) WHERE r.rating > 0 WITH a, count(DISTINCT b) AS trusted_users, avg(r.rating) AS avg_rating WHERE trusted_users >= 20 AND avg_rating >= 5 RETURN a.uid AS uid, trusted_users, avg_rating ORDER BY trusted_users DESC, avg_rating DESC LIMIT 10",
+    "response": {
+      "elapsed": 0.10422873497009277,
+      "header": [
+        {
+          "name": "uid",
+          "type": 0
+        },
+        {
+          "name": "trusted_users",
+          "type": 0
+        },
+        {
+          "name": "avg_rating",
+          "type": 0
+        }
+      ],
+      "result": [
+        [
+          3744,
+          20,
+          10
+        ]
+      ],
+      "size": 1
+    }
+  }
+}
