@@ -129,12 +129,15 @@ def main() -> None:
             except Exception as exc:
                 print(f"DOM diagnostic failed: {exc}")
 
+            # 填写数据库地址（Bolt 端口 7687），否则登录可能失败
+            fill_first(page, ['input[id="uri"]', 'input[placeholder*="数据库地址"]'], "127.0.0.1:7687")
+
             user_input = fill_first(page, [
-                'input[placeholder*="账号"]', 'input[placeholder*="用户"]',
+                '#userName', 'input[placeholder*="账号"]', 'input[placeholder*="用户"]',
                 'input[name="user"]', 'input[type="text"]',
             ], USER)
             pwd_input = fill_first(page, [
-                'input[type="password"]', 'input[placeholder*="密码"]',
+                '#password', 'input[type="password"]', 'input[placeholder*="密码"]',
             ], PASSWORD)
 
             logged_in = False
@@ -160,15 +163,38 @@ def main() -> None:
             page.wait_for_timeout(6000)
             page.screenshot(path=str(SHOTS / "02_login_success.png"))
             print(f"saved 02_login_success.png logged_in={logged_in}")
+            print("URL_AFTER_LOGIN", page.url)
 
-            for label, filename in [("建模", "03_import_schema.png"), ("查询", "04_query_workbench.png")]:
-                try:
-                    page.locator(f'text={label}').first.click(timeout=5000)
-                    page.wait_for_timeout(2000)
-                    page.screenshot(path=str(SHOTS / filename))
-                    print(f"saved {filename}")
-                except Exception as exc:
-                    print(f"{filename} skipped: {exc}")
+            # 打印登录后的可点击元素，便于定位导航
+            try:
+                nav_diag = page.evaluate("""() => [...document.querySelectorAll('a, button, li, [role=menuitem], span')]
+                    .map(e => ({tag: e.tagName, text: (e.innerText || '').trim()}))
+                    .filter(x => x.text && x.text.length < 12).slice(0, 60)""")
+                print("NAV_DIAG", json.dumps(nav_diag, ensure_ascii=False))
+            except Exception as exc:
+                print(f"nav diagnostic failed: {exc}")
+
+            nav_targets = [
+                (["建模", "模型", "Model", "Schema"], "03_import_schema.png"),
+                (["查询", "Query", "Cypher"], "04_query_workbench.png"),
+            ]
+            for labels, filename in nav_targets:
+                done = False
+                for label in labels:
+                    for selector in [f'text="{label}"', f'text={label}', f'a:has-text("{label}")', f'[role="menuitem"]:has-text("{label}")']:
+                        try:
+                            page.locator(selector).first.click(timeout=3000)
+                            page.wait_for_timeout(2500)
+                            page.screenshot(path=str(SHOTS / filename))
+                            print(f"saved {filename} via {selector}")
+                            done = True
+                            break
+                        except Exception:
+                            continue
+                    if done:
+                        break
+                if not done:
+                    print(f"{filename} skipped: no matching navigation element")
 
             browser.close()
     except Exception as exc:
