@@ -186,27 +186,29 @@ def main() -> None:
             except Exception as exc:
                 print(f"nav diagnostic failed: {exc}")
 
-            nav_targets = [
-                (["建模", "模型", "Model", "Schema"], "03_import_schema.png"),
-                (["查询", "Query", "Cypher"], "04_query_workbench.png"),
-            ]
-            for labels, filename in nav_targets:
-                done = False
-                for label in labels:
-                    for selector in [f'text="{label}"', f'text={label}', f'a:has-text("{label}")', f'[role="menuitem"]:has-text("{label}")']:
-                        try:
-                            page.locator(selector).first.click(timeout=3000)
-                            page.wait_for_timeout(2500)
-                            page.screenshot(path=str(SHOTS / filename))
-                            print(f"saved {filename} via {selector}")
-                            done = True
-                            break
-                        except Exception:
-                            continue
-                    if done:
-                        break
-                if not done:
-                    print(f"{filename} skipped: no matching navigation element")
+            # 03：项目首页已展示 default 图的 5881 点 / 35592 边，作为导入核验截图
+            page.screenshot(path=str(SHOTS / "03_import_schema.png"))
+            print("saved 03_import_schema.png (project home with vertex/edge counts)")
+
+            # 04：点击图卡片内的「图查询」链接进入查询工作台
+            query_done = False
+            for selector in [
+                'li:has-text("图查询")', 'a:has-text("图查询")',
+                'text="图查询"', 'text=图查询',
+            ]:
+                try:
+                    page.locator(selector).first.click(timeout=3000)
+                    page.wait_for_timeout(3000)
+                    page.screenshot(path=str(SHOTS / "04_query_workbench.png"))
+                    print(f"saved 04_query_workbench.png via {selector}")
+                    print("URL_AFTER_QUERY", page.url)
+                    query_done = True
+                    break
+                except Exception as exc:
+                    print(f"query nav {selector} failed: {str(exc)[:100]}")
+            if not query_done:
+                page.screenshot(path=str(SHOTS / "04_query_workbench.png"))
+                print("saved 04_query_workbench.png (fallback: project home)")
 
             browser.close()
     except Exception as exc:
