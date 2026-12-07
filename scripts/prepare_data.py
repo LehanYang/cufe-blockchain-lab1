@@ -14,18 +14,24 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT.parent / "soc-sign-bitcoinotc.csv.gz"
+CANDIDATES = [
+    ROOT / "data" / "soc-sign-bitcoinotc.csv.gz",
+    ROOT.parent / "soc-sign-bitcoinotc.csv.gz",
+]
 DOWNLOAD_URL = "https://snap.stanford.edu/data/soc-sign-bitcoinotc.csv.gz"
 IMPORT = ROOT / "import"
 
 
 def ensure_source() -> Path:
-    """优先使用本地数据集；不存在时从 SNAP 下载。"""
-    if SRC.exists():
-        return SRC
+    """优先使用仓库内数据集，其次本地数据集，最后从 SNAP 下载。"""
+    for path in CANDIDATES:
+        if path.exists():
+            return path
+    target = CANDIDATES[0]
+    target.parent.mkdir(parents=True, exist_ok=True)
     print(f"downloading {DOWNLOAD_URL}")
-    urllib.request.urlretrieve(DOWNLOAD_URL, SRC)
-    return SRC
+    urllib.request.urlretrieve(DOWNLOAD_URL, target)
+    return target
 
 
 def main() -> None:
