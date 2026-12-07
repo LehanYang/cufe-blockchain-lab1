@@ -1,0 +1,40 @@
+{
+  "schema": [
+    {
+      "label": "User",
+      "type": "VERTEX",
+      "primary": "uid",
+      "properties": [
+        { "name": "uid", "type": "INT64" }
+      ]
+    },
+    {
+      "label": "Rated",
+      "type": "EDGE",
+      "properties": [
+        { "name": "rating", "type": "INT64" },
+        { "name": "ts", "type": "DOUBLE" },
+        { "name": "datetime", "type": "STRING" }
+      ],
+      "constraints": [["User", "User"]]
+    }
+  ],
+  "files": [
+    {
+      "path": "user.csv",
+      "header": 1,
+      "format": "CSV",
+      "label": "User",
+      "columns": ["uid"]
+    },
+    {
+      "path": "rates.csv",
+      "header": 1,
+      "format": "CSV",
+      "label": "Rated",
+      "SRC_ID": "User",
+      "DST_ID": "User",
+      "columns": ["SRC_ID", "DST_ID", "rating", "ts", "datetime"]
+    }
+  ]
+}
