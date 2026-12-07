@@ -142,28 +142,29 @@ def main() -> None:
 
             logged_in = False
             if user_input is not None and pwd_input is not None:
-                # 先尝试点击任意包含"登录"字样的可点击元素
-                for selector in ['text=登录', 'text=登陆', 'button:has-text("登录")', '[type="submit"]']:
-                    try:
-                        page.locator(selector).first.click(timeout=3000)
-                        logged_in = True
-                        print(f"clicked {selector}")
-                        break
-                    except Exception:
-                        continue
-                # 再尝试在密码框按回车提交表单
-                if not logged_in:
+                # TuGraph 的登录按钮文案是「登 录」（带空格），直接点页面 button 更可靠
+                try:
+                    page.locator("button").first.click(timeout=5000)
+                    logged_in = True
+                    print("clicked login button")
+                except Exception as exc:
+                    print(f"button click failed: {exc}")
                     try:
                         pwd_input.press("Enter")
                         logged_in = True
                         print("submitted by Enter")
-                    except Exception as exc:
-                        print(f"Enter submit failed: {exc}")
+                    except Exception as exc2:
+                        print(f"Enter submit failed: {exc2}")
 
-            page.wait_for_timeout(6000)
+            page.wait_for_timeout(15000)
+            print("URL_AFTER_LOGIN", page.url)
+            try:
+                body_text = page.evaluate("() => document.body.innerText.slice(0, 400)")
+                print("BODY_AFTER_LOGIN", body_text.replace("\n", " | "))
+            except Exception:
+                pass
             page.screenshot(path=str(SHOTS / "02_login_success.png"))
             print(f"saved 02_login_success.png logged_in={logged_in}")
-            print("URL_AFTER_LOGIN", page.url)
 
             # 打印登录后的可点击元素，便于定位导航
             try:
