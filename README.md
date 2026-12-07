@@ -175,7 +175,7 @@ MATCH (a:User)-[r:Rated]->(b:User)
 WHERE r.rating > 0
 WITH a, count(DISTINCT b) AS trusted_users, avg(r.rating) AS avg_rating
 WHERE trusted_users >= 20 AND avg_rating >= 5
-RETURN a.uid AS uid, trusted_users, round(avg_rating, 2) AS avg_rating
+RETURN a.uid AS uid, trusted_users, avg_rating
 ORDER BY trusted_users DESC, avg_rating DESC
 LIMIT 10;
 ```
