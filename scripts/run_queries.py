@@ -166,6 +166,17 @@ def main() -> None:
             page.screenshot(path=str(SHOTS / "02_login_success.png"))
             print(f"saved 02_login_success.png logged_in={logged_in}")
 
+            # TuGraph 首次用默认密码登录会弹出「修改密码」提示，点「跳过」继续
+            for label in ["跳 过", "跳过", "跳过修改密码"]:
+                try:
+                    page.get_by_role("button", name=label).click(timeout=3000)
+                    print(f"clicked skip-password dialog: {label}")
+                    page.wait_for_timeout(4000)
+                    break
+                except Exception:
+                    continue
+            print("URL_AFTER_SKIP", page.url)
+
             # 打印登录后的可点击元素，便于定位导航
             try:
                 nav_diag = page.evaluate("""() => [...document.querySelectorAll('a, button, li, [role=menuitem], span')]
