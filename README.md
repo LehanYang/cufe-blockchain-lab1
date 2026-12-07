@@ -135,7 +135,9 @@ docker run --rm \
 
 ### 4. 导入成功界面截图
 
-![导入建模界面](screenshots/03_import_schema.png)
+![导入核验界面](screenshots/03_import_schema.png)
+
+上图为 TuGraph 项目首页的 `default` 图概览，直接显示导入核验数据：**1 个顶点标签、5,881 个点、1 个边标签、35,592 条边**，与原始数据集统计完全一致，证明离线批量导入完整、无遗漏。
 
 导入规模核验结果（详见 [`results/queries.json`](results/queries.json)）：
 
@@ -213,12 +215,28 @@ LIMIT 10;
 | `scripts/run_queries.py` | CI 中执行查询并抓取截图 |
 | `cypher/*.cypher` | 基础、复杂与增删改语句 |
 | `results/queries.json` | TuGraph REST API 返回的真实查询结果 |
-| `screenshots/*.png` | 登录与导入核验截图 |
+| `screenshots/*.png` | CI 自动抓取的 5 张 TuGraph Web 界面截图 |
 | `.github/workflows/run_lab.yml` | 一键复现实验的 GitHub Actions 工作流 |
 
-## 七、复现方式
+## 七、实验截图索引
 
-1. `python scripts/prepare_data.py` 生成导入 CSV（若本地没有原始 gz，会自动从 SNAP 下载）；
+本仓库全部截图均由 GitHub Actions 在云端启动真实 TuGraph 服务后自动抓取，非手工绘制：
+
+| 截图 | 内容 | 证明的实验环节 |
+| --- | --- | --- |
+| [`01_login_page.png`](screenshots/01_login_page.png) | TuGraph Browser 登录页（Bolt 地址、账号、密码） | 平台启动成功，7070 Web 与 7687 Bolt 端口可用 |
+| [`02_login_success.png`](screenshots/02_login_success.png) | 登录成功、默认密码安全提示 | 使用 `admin` 账号登录 TuGraph 成功 |
+| [`03_import_schema.png`](screenshots/03_import_schema.png) | `default` 图概览：5,881 点 / 35,592 边 | 数据导入完整，图规模与数据集一致 |
+| [`04_query_workbench.png`](screenshots/04_query_workbench.png) | 语句查询工作台、Cypher 编辑器、User 标签 | TuGraph 图查询功能可用 |
+| [`05_query_result.png`](screenshots/05_query_result.png) | 执行 `MATCH (a:User)-[r:Rated]->...` 语句，显示「执行结果 成功」 | Cypher 查询在 Web 界面执行成功 |
+
+> 说明：聚合查询（`avg` / `WITH`）的精确数值结果以 [`results/queries.json`](results/queries.json) 中 REST API 的返回为准；Web 界面截图用于证明操作流程与查询语句可正常执行。
+
+---
+
+## 八、复现方式
+
+1. `python scripts/prepare_data.py` 生成导入 CSV（优先使用仓库 `data/` 内的 gz，缺失时从 SNAP 下载）；
 2. 按第二节命令启动 TuGraph；
 3. 按第三节命令导入数据；
 4. 在 Web 界面执行 `cypher/` 中的语句，或运行 `python scripts/run_queries.py` 自动获取结果与截图。
