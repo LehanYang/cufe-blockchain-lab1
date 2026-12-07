@@ -72,7 +72,7 @@ def main() -> None:
     for name, query in QUERIES.items():
         resp = requests.post(
             f"{BASE}/cypher",
-            json={"graph": "default", "query": query, "timeout": 60000},
+            json={"graph": "default", "script": query, "timeout": 60000},
             headers=headers,
             timeout=120,
         )
