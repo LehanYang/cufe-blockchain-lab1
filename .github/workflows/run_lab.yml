@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      IMAGE: tugraph/tugraph-runtime-ubuntu18.04:4.5.0
+      IMAGE: tugraph/tugraph-runtime-centos7:4.5.2
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -51,7 +51,7 @@ jobs:
             -v "$PWD/db:/var/lib/lgraph/data" \
             -v "$PWD/log:/var/log/lgraph_log" \
             "$IMAGE" \
-            lgraph_server -c /usr/local/etc/lgraph.json -d run --enable_plugin true
+            lgraph_server -d run --enable_plugin true
 
       - name: Run Cypher queries and capture screenshots
         run: python scripts/run_queries.py
