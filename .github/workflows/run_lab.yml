@@ -60,10 +60,19 @@ jobs:
         if: failure()
         run: docker logs tugraph || true
 
-      - name: Commit generated results
-        uses: stefanzweifel/git-auto-commit-action@v5
-        with:
-          commit_message: "ci: add TuGraph lab1 query results and screenshots"
-          file_pattern: |
-            results/*.json
-            screenshots/*.png
+      - name: List generated files
+        run: |
+          echo "=== results ==="; ls -la results || true
+          echo "=== screenshots ==="; ls -la screenshots || true
+
+      - name: Commit generated results and screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f results screenshots
+          if ! git diff --cached --quiet; then
+            git commit -m "ci: add TuGraph lab1 query results and screenshots"
+            git push
+          else
+            echo "no new generated files to commit"
+          fi
