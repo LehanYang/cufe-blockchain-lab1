@@ -214,11 +214,10 @@ def main() -> None:
             if query_done:
                 try:
                     demo_query = (
-                        "MATCH (a:User)-[r:Rated]->(b:User) WHERE r.rating > 0 "
-                        "WITH a, count(DISTINCT b) AS trusted_users, avg(r.rating) AS avg_rating "
-                        "WHERE trusted_users >= 20 AND avg_rating >= 5 "
-                        "RETURN a.uid AS uid, trusted_users, avg_rating "
-                        "ORDER BY trusted_users DESC LIMIT 10"
+                        "MATCH (a:User)-[r:Rated]->(b:User) "
+                        "WHERE r.rating > 0 AND a.uid = 6 "
+                        "RETURN b.uid AS dst, r.rating AS rating "
+                        "ORDER BY r.rating DESC LIMIT 10"
                     )
                     # 编辑器通常是 CodeMirror / Monaco，先点击再全选输入
                     editor = page.locator(".cm-content, .monaco-editor, textarea").first
