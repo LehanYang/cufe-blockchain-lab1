@@ -2,7 +2,7 @@
   "user_count": {
     "query": "MATCH (n:User) RETURN count(n) AS user_count",
     "response": {
-      "elapsed": 0.019882678985595703,
+      "elapsed": 0.007525920867919922,
       "header": [
         {
           "name": "user_count",
@@ -20,7 +20,7 @@
   "edge_count": {
     "query": "MATCH ()-[r:Rated]->() RETURN count(r) AS edge_count",
     "response": {
-      "elapsed": 0.032823801040649414,
+      "elapsed": 0.026471853256225586,
       "header": [
         {
           "name": "edge_count",
@@ -38,7 +38,7 @@
   "labels": {
     "query": "CALL db.vertexLabels() YIELD label RETURN label UNION ALL CALL db.edgeLabels() YIELD label RETURN label",
     "response": {
-      "elapsed": 0.00021076202392578125,
+      "elapsed": 0.0001728534698486328,
       "header": [
         {
           "name": "label",
@@ -59,7 +59,7 @@
   "basic_user": {
     "query": "MATCH (u:User {uid: 6}) RETURN u",
     "response": {
-      "elapsed": 0.000263214111328125,
+      "elapsed": 0.0002434253692626953,
       "header": [
         {
           "name": "u",
@@ -77,7 +77,7 @@
   "basic_edges": {
     "query": "MATCH (a:User)-[r:Rated]->(b:User) WHERE r.rating > 0 AND a.uid = 6 RETURN a.uid AS src, b.uid AS dst, r.rating AS rating, r.datetime AS datetime ORDER BY r.rating DESC LIMIT 10",
     "response": {
-      "elapsed": 0.0006794929504394531,
+      "elapsed": 0.0006246566772460938,
       "header": [
         {
           "name": "src",
@@ -164,7 +164,7 @@
   "rating_dist": {
     "query": "MATCH ()-[r:Rated]->() RETURN r.rating AS rating, count(r) AS cnt ORDER BY rating",
     "response": {
-      "elapsed": 0.05695486068725586,
+      "elapsed": 0.041231632232666016,
       "header": [
         {
           "name": "rating",
@@ -263,7 +263,7 @@
   "complex_trust": {
     "query": "MATCH (a:User)-[r:Rated]->(b:User) WHERE r.rating > 0 WITH a, count(DISTINCT b) AS trusted_users, avg(r.rating) AS avg_rating WHERE trusted_users >= 20 AND avg_rating >= 5 RETURN a.uid AS uid, trusted_users, avg_rating ORDER BY trusted_users DESC, avg_rating DESC LIMIT 10",
     "response": {
-      "elapsed": 0.13324904441833496,
+      "elapsed": 0.10375308990478516,
       "header": [
         {
           "name": "uid",
