@@ -210,6 +210,29 @@ def main() -> None:
                 page.screenshot(path=str(SHOTS / "04_query_workbench.png"))
                 print("saved 04_query_workbench.png (fallback: project home)")
 
+            # 05：在查询框执行作业中的复杂查询，截图真实结果
+            if query_done:
+                try:
+                    demo_query = (
+                        "MATCH (a:User)-[r:Rated]->(b:User) WHERE r.rating > 0 "
+                        "WITH a, count(DISTINCT b) AS trusted_users, avg(r.rating) AS avg_rating "
+                        "WHERE trusted_users >= 20 AND avg_rating >= 5 "
+                        "RETURN a.uid AS uid, trusted_users, avg_rating "
+                        "ORDER BY trusted_users DESC LIMIT 10"
+                    )
+                    # 编辑器通常是 CodeMirror / Monaco，先点击再全选输入
+                    editor = page.locator(".cm-content, .monaco-editor, textarea").first
+                    editor.click(timeout=3000)
+                    page.keyboard.press("ControlOrMeta+A")
+                    page.keyboard.insert_text(demo_query)
+                    page.wait_for_timeout(1000)
+                    page.locator('button:has-text("执行")').first.click(timeout=3000)
+                    page.wait_for_timeout(5000)
+                    page.screenshot(path=str(SHOTS / "05_query_result.png"))
+                    print("saved 05_query_result.png")
+                except Exception as exc:
+                    print(f"05_query_result.png skipped: {str(exc)[:120]}")
+
             browser.close()
     except Exception as exc:
         print(f"UI screenshots skipped (non-fatal): {exc}")
