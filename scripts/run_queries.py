@@ -94,37 +94,81 @@ def main() -> None:
         print("playwright not installed; skip UI screenshots")
         return
 
+    def fill_first(page, selectors, value):
+        for selector in selectors:
+            try:
+                locator = page.locator(selector).first
+                locator.fill(value, timeout=3000)
+                print(f"filled {selector}")
+                return locator
+            except Exception:
+                continue
+        return None
+
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
             page = browser.new_page(viewport={"width": 1440, "height": 900})
 
             page.goto(BASE, wait_until="domcontentloaded", timeout=30000)
-            page.wait_for_timeout(2000)
+            page.wait_for_timeout(3000)
             page.screenshot(path=str(SHOTS / "01_login_page.png"))
+            print("saved 01_login_page.png")
 
-            # TuGraph Browser 使用中文标签：账号 / 密码 / 登录
-            page.get_by_placeholder("账号").fill(USER, timeout=10000)
-            page.get_by_placeholder("密码").fill(PASSWORD, timeout=10000)
-            page.get_by_role("button", name="登录").click(timeout=10000)
-            page.wait_for_timeout(5000)
+            # 打印真实 DOM，便于定位登录控件
+            try:
+                diag = page.evaluate("""() => ({
+                    inputs: [...document.querySelectorAll('input')].map(i => ({
+                        placeholder: i.placeholder, type: i.type, name: i.name, id: i.id
+                    })),
+                    buttons: [...document.querySelectorAll('button, a, [role=button]')]
+                        .map(b => ({text: (b.innerText || '').trim(), tag: b.tagName}))
+                        .filter(x => x.text).slice(0, 30)
+                })""")
+                print("DOM_DIAG", json.dumps(diag, ensure_ascii=False))
+            except Exception as exc:
+                print(f"DOM diagnostic failed: {exc}")
+
+            user_input = fill_first(page, [
+                'input[placeholder*="账号"]', 'input[placeholder*="用户"]',
+                'input[name="user"]', 'input[type="text"]',
+            ], USER)
+            pwd_input = fill_first(page, [
+                'input[type="password"]', 'input[placeholder*="密码"]',
+            ], PASSWORD)
+
+            logged_in = False
+            if user_input is not None and pwd_input is not None:
+                # 先尝试点击任意包含"登录"字样的可点击元素
+                for selector in ['text=登录', 'text=登陆', 'button:has-text("登录")', '[type="submit"]']:
+                    try:
+                        page.locator(selector).first.click(timeout=3000)
+                        logged_in = True
+                        print(f"clicked {selector}")
+                        break
+                    except Exception:
+                        continue
+                # 再尝试在密码框按回车提交表单
+                if not logged_in:
+                    try:
+                        pwd_input.press("Enter")
+                        logged_in = True
+                        print("submitted by Enter")
+                    except Exception as exc:
+                        print(f"Enter submit failed: {exc}")
+
+            page.wait_for_timeout(6000)
             page.screenshot(path=str(SHOTS / "02_login_success.png"))
+            print(f"saved 02_login_success.png logged_in={logged_in}")
 
-            # 建模页面展示 User / Rated 两个标签，作为导入成功的证据
-            try:
-                page.get_by_text("建模", exact=True).first.click(timeout=5000)
-                page.wait_for_timeout(2000)
-                page.screenshot(path=str(SHOTS / "03_import_schema.png"))
-            except Exception as exc:  # pragma: no cover - 仅用于 CI 截图容错
-                print(f"schema screenshot skipped: {exc}")
-
-            # 查询页面截图
-            try:
-                page.get_by_text("查询", exact=True).first.click(timeout=5000)
-                page.wait_for_timeout(1500)
-                page.screenshot(path=str(SHOTS / "04_query_workbench.png"))
-            except Exception as exc:  # pragma: no cover
-                print(f"query screenshot skipped: {exc}")
+            for label, filename in [("建模", "03_import_schema.png"), ("查询", "04_query_workbench.png")]:
+                try:
+                    page.locator(f'text={label}').first.click(timeout=5000)
+                    page.wait_for_timeout(2000)
+                    page.screenshot(path=str(SHOTS / filename))
+                    print(f"saved {filename}")
+                except Exception as exc:
+                    print(f"{filename} skipped: {exc}")
 
             browser.close()
     except Exception as exc:
